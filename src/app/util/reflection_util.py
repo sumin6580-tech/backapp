@@ -20,7 +20,16 @@ WEEK_MESSAGES = {
 DEFAULT_SUB_MESSAGE = "맑은 날도 흐린 날도 모두 소중한 기록이에요"
 EMPTY_HEADLINE = "아직 남긴 마음이 없어요"
 EMPTY_SUB_MESSAGE = "오늘 마음 날씨부터 가볍게 남겨 볼까요?"
+MONTH_HEADLINE = "여러 마음 날씨가 지나간 한 달이었어요"
+MONTH_SUB_MESSAGE = "어떤 날이든 들여다본 것만으로 충분해요"
 
+
+# 받침이 있으면 '을', 없으면 '를' (평온을, 감사를)
+def object_particle(word: str) -> str:
+    last = word[-1]
+    if "가" <= last <= "힣":
+        return "을" if (ord(last) - ord("가")) % 28 else "를"
+    return "를"
 
 # 1. 점수 -> 날씨 묶음 (캘린더 mood_level과 같은 기준: 4~5 맑음, 3 구름, 1~2 흐림)
 def weather_level(score: int) -> str:
@@ -74,11 +83,11 @@ def week_message(top_tag: str | None, recorded_days: int) -> tuple[str, str]:
         return EMPTY_HEADLINE, EMPTY_SUB_MESSAGE
     if top_tag is None:
         return f"이번 주엔 {recorded_days}일 마음을 남겼어요", DEFAULT_SUB_MESSAGE
-    return f"이번 주엔 '{top_tag}' 마음을 자주 남겼어요", WEEK_MESSAGES.get(top_tag, DEFAULT_SUB_MESSAGE)
+    return f"이번 주엔 '{top_tag}'{object_particle(top_tag)} 자주 느꼈어요", WEEK_MESSAGES.get(top_tag, DEFAULT_SUB_MESSAGE)
 
 
 # 7. 이번 달 문장 (제목, 한마디)
 def month_message(month: int, recorded_days: int) -> tuple[str, str]:
     if recorded_days == 0:
         return EMPTY_HEADLINE, EMPTY_SUB_MESSAGE
-    return f"{month}월엔 {recorded_days}일 마음을 남겼어요", DEFAULT_SUB_MESSAGE
+    return MONTH_HEADLINE, MONTH_SUB_MESSAGE
